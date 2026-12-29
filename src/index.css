@@ -111,3 +111,20 @@ canvas {
   transform-origin: center;
   animation: ballBlink 4s ease-in-out infinite;
 }
+
+.hud-desktop-actions {
+  display: flex;
+}
+
+.hud-mobile-menu {
+  display: none;
+}
+
+@media (max-width: 900px) and (pointer: coarse), (max-height: 520px) {
+  .hud-desktop-actions {
+    display: none;
+  }
+  .hud-mobile-menu {
+    display: flex;
+  }
+}
