@@ -31,8 +31,11 @@ export default function Hud({
   subtitleColor,
   soundEnabled,
   isPaused,
+  isFullscreen,
+  canFullscreen,
   onToggleSound,
   onTogglePause,
+  onToggleFullscreen,
   onOpenLevels,
 }) {
   return (
@@ -60,13 +63,38 @@ export default function Hud({
         </div>
       </div>
 
-      {/* Top Right: Level Select, Sound & Pause Buttons */}
-      <div className="pointer-events-auto flex items-center justify-end gap-2 sm:gap-2.5 w-28 sm:w-36">
+      {/* Top Right: Level Select, Fullscreen, Sound & Pause Buttons */}
+      <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-2.5 w-36 sm:w-44">
+        {canFullscreen && (
+          <button
+            onClick={onToggleFullscreen}
+            aria-label="Toggle Fullscreen"
+            title="Fullscreen"
+            className="glass-pill w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
+          >
+            {isFullscreen ? (
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            )}
+          </button>
+        )}
+
         <button
           onClick={onOpenLevels}
           aria-label="Choose Level"
           title="Levels"
-          className="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
+          className="glass-pill w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />

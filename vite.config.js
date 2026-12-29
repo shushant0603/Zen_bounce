@@ -20,7 +20,8 @@ export default defineConfig({
         description: 'A serene, cozy physics ball game. No timers, no spikes, just peace.',
         theme_color: '#f6c2a8',
         background_color: '#f6c2a8',
-        display: 'standalone',
+        display: 'fullscreen',
+        display_override: ['fullscreen', 'standalone'],
         orientation: 'landscape',
         start_url: '/',
         icons: [
