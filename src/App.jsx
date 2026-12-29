@@ -1,0 +1,201 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import GameCanvas from './components/GameCanvas';
+import Hud from './components/Hud';
+import {
+  CompleteOverlay,
+  LevelSelectOverlay,
+  PauseOverlay,
+  WelcomeOverlay,
+} from './components/Overlays';
+import TouchControls from './components/TouchControls';
+import { audio } from './game/audio';
+import { LEVELS } from './game/levels';
+import { usePwaInstall } from './hooks/usePwaInstall';
+
+const STORAGE_KEY = 'zen_bounce_completed_levels';
+
+export default function App() {
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [gameState, setGameState] = useState('welcome'); // 'welcome' | 'playing' | 'paused' | 'complete'
+  const [showLevelSelect, setShowLevelSelect] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [ringProgress, setRingProgress] = useState({ collected: 0, total: LEVELS[0].rings.length });
+  const [completedIds, setCompletedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const keysRef = useRef({ left: false, right: false, jump: false });
+  const { canInstall, isIOS, showManualHint, promptInstall } = usePwaInstall();
+  const currentLevel = LEVELS[levelIndex];
+
+  // Global keyboard controls
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (['ArrowLeft', 'KeyA'].includes(e.code)) keysRef.current.left = true;
+      if (['ArrowRight', 'KeyD'].includes(e.code)) keysRef.current.right = true;
+      if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) {
+        keysRef.current.jump = true;
+        e.preventDefault();
+      }
+      if (e.code === 'Escape') {
+        if (showLevelSelect) {
+          setShowLevelSelect(false);
+        } else if (gameState === 'playing') {
+          setGameState('paused');
+        } else if (gameState === 'paused') {
+          setGameState('playing');
+        }
+      }
+    };
+
+    const handleKeyUp = (e) => {
+      if (['ArrowLeft', 'KeyA'].includes(e.code)) keysRef.current.left = false;
+      if (['ArrowRight', 'KeyD'].includes(e.code)) keysRef.current.right = false;
+      if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keysRef.current.jump = false;
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [gameState, showLevelSelect]);
+
+  const handleRingCountChange = useCallback((collected, total) => {
+    setRingProgress({ collected, total });
+  }, []);
+
+  const handleLevelComplete = useCallback((completedLevelId) => {
+    setGameState('complete');
+    setCompletedIds((prev) => {
+      if (prev.includes(completedLevelId)) return prev;
+      const next = [...prev, completedLevelId];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleStart = () => {
+    audio.unlock();
+    audio.playRingNote(5);
+    setGameState('playing');
+
+    // Attempt native landscape lock on mobile devices when supported
+    if (window.matchMedia('(pointer: coarse)').matches && window.screen?.orientation?.lock) {
+      window.screen.orientation.lock('landscape').catch(() => {});
+    }
+  };
+
+  const handleToggleSound = () => {
+    audio.unlock();
+    const enabled = audio.toggle();
+    setSoundEnabled(enabled);
+  };
+
+  const handleTogglePause = () => {
+    if (gameState === 'playing') setGameState('paused');
+    else if (gameState === 'paused') setGameState('playing');
+  };
+
+  const handleRestart = () => {
+    setResetSignal((s) => s + 1);
+    setGameState('playing');
+    audio.playRingNote(0);
+  };
+
+  const handleSelectLevel = (idx) => {
+    audio.unlock();
+    audio.playRingNote(idx + 2);
+    setLevelIndex(idx);
+    setResetSignal((s) => s + 1);
+    setShowLevelSelect(false);
+    setGameState('playing');
+  };
+
+  const handleNextLevel = () => {
+    if (levelIndex < LEVELS.length - 1) {
+      handleSelectLevel(levelIndex + 1);
+    }
+  };
+
+  const showGameplayUI = gameState !== 'welcome';
+
+  return (
+    <div className="game-stage">
+      <GameCanvas
+        level={currentLevel}
+        gameState={showLevelSelect ? 'paused' : gameState}
+        resetSignal={resetSignal}
+        keysRef={keysRef}
+        onRingCountChange={handleRingCountChange}
+        onLevelComplete={handleLevelComplete}
+      />
+
+      <Hud
+        visible={showGameplayUI}
+        collectedCount={ringProgress.collected}
+        totalRings={ringProgress.total}
+        levelSubtitle={currentLevel.subtitle}
+        subtitleColor={currentLevel.theme.subtitleColor}
+        soundEnabled={soundEnabled}
+        isPaused={gameState === 'paused'}
+        onToggleSound={handleToggleSound}
+        onTogglePause={handleTogglePause}
+        onOpenLevels={() => setShowLevelSelect(true)}
+      />
+
+      <TouchControls visible={showGameplayUI && !showLevelSelect} keysRef={keysRef} />
+
+      {gameState === 'welcome' && !showLevelSelect && (
+        <WelcomeOverlay
+          level={currentLevel}
+          onStart={handleStart}
+          onOpenLevels={() => setShowLevelSelect(true)}
+          canInstall={canInstall}
+          onInstall={promptInstall}
+          showManualHint={showManualHint}
+          isIOS={isIOS}
+        />
+      )}
+
+      {gameState === 'paused' && !showLevelSelect && (
+        <PauseOverlay
+          onResume={() => setGameState('playing')}
+          onRestart={handleRestart}
+          onOpenLevels={() => setShowLevelSelect(true)}
+        />
+      )}
+
+      {gameState === 'complete' && !showLevelSelect && (
+        <CompleteOverlay
+          level={currentLevel}
+          hasNextLevel={levelIndex < LEVELS.length - 1}
+          onNextLevel={handleNextLevel}
+          onPlayAgain={handleRestart}
+          onOpenLevels={() => setShowLevelSelect(true)}
+        />
+      )}
+
+      {showLevelSelect && (
+        <LevelSelectOverlay
+          levels={LEVELS}
+          currentLevelIndex={levelIndex}
+          completedIds={completedIds}
+          onSelectLevel={handleSelectLevel}
+          onClose={() => setShowLevelSelect(false)}
+        />
+      )}
+    </div>
+  );
+}

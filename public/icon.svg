@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c89bc9"/>
+      <stop offset="35%" stop-color="#f0a7b8"/>
+      <stop offset="72%" stop-color="#f9c79b"/>
+      <stop offset="100%" stop-color="#fae6b8"/>
+    </linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ff9c90"/>
+      <stop offset="32%" stop-color="#ef423a"/>
+      <stop offset="78%" stop-color="#c92622"/>
+      <stop offset="100%" stop-color="#8c1718"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded Sunset Meadow Backdrop -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Soft distant hill -->
+  <path d="M0 390 Q140 320 280 375 T512 365 L512 512 L0 512 Z" fill="#b48fa6" opacity="0.7"/>
+  <path d="M0 425 Q180 385 340 420 T512 410 L512 512 L0 512 Z" fill="#9bc064"/>
+
+  <!-- Golden ring behind ball -->
+  <ellipse cx="375" cy="175" rx="34" ry="48" stroke="#f5c23b" stroke-width="14" fill="none" opacity="0.9"/>
+
+  <!-- Living Ball -->
+  <circle cx="256" cy="264" r="132" fill="url(#ballGrad)"/>
+  <ellipse cx="204" cy="204" rx="40" ry="22" transform="rotate(-32 204 204)" fill="rgba(255,255,255,0.52)"/>
+
+  <!-- Rosy blush cheeks -->
+  <ellipse cx="180" cy="300" rx="22" ry="12" fill="rgba(255,182,193,0.55)"/>
+  <ellipse cx="332" cy="300" rx="22" ry="12" fill="rgba(255,182,193,0.55)"/>
+
+  <!-- Cute eyes -->
+  <ellipse cx="212" cy="262" rx="21" ry="26" fill="#fffdf9"/>
+  <circle cx="214" cy="264" r="12.5" fill="#2d1212"/>
+  <circle cx="209" cy="258" r="5" fill="rgba(255,255,255,0.92)"/>
+
+  <ellipse cx="300" cy="262" rx="21" ry="26" fill="#fffdf9"/>
+  <circle cx="302" cy="264" r="12.5" fill="#2d1212"/>
+  <circle cx="297" cy="258" r="5" fill="rgba(255,255,255,0.92)"/>
+</svg>

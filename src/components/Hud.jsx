@@ -1,0 +1,118 @@
+export function GoldenRingIcon({ className = 'w-6 h-6 sm:w-7 sm:h-7 drop-shadow' }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none">
+      <defs>
+        <linearGradient id="ringHudGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF5B8" />
+          <stop offset="45%" stopColor="#F7C948" />
+          <stop offset="100%" stopColor="#C98A18" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="16" cy="16" rx="9" ry="11.5" stroke="url(#ringHudGrad)" strokeWidth="4.2" />
+      <ellipse
+        cx="16"
+        cy="16"
+        rx="9"
+        ry="11.5"
+        stroke="rgba(255,255,255,0.65)"
+        strokeWidth="1"
+        strokeDasharray="6 14"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export default function Hud({
+  visible,
+  collectedCount,
+  totalRings,
+  levelSubtitle,
+  subtitleColor,
+  soundEnabled,
+  isPaused,
+  onToggleSound,
+  onTogglePause,
+  onOpenLevels,
+}) {
+  return (
+    <div
+      className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3 sm:p-5 transition-opacity duration-500 ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      {/* Left spacer for symmetry */}
+      <div className="w-28 sm:w-36" />
+
+      {/* Top Center: Golden Ring Counter & Subtitle */}
+      <div className="flex flex-col items-center text-center">
+        <div className="glass-pill rounded-full px-5 py-1.5 flex items-center gap-2.5">
+          <GoldenRingIcon />
+          <span className="text-lg sm:text-xl font-bold tracking-wide text-[#5e3830]">
+            {collectedCount} / {totalRings}
+          </span>
+        </div>
+        <div
+          className="mt-1 text-xs sm:text-sm font-semibold tracking-wider drop-shadow-[0_1px_4px_rgba(255,245,235,0.85)]"
+          style={{ color: subtitleColor }}
+        >
+          {levelSubtitle}
+        </div>
+      </div>
+
+      {/* Top Right: Level Select, Sound & Pause Buttons */}
+      <div className="pointer-events-auto flex items-center justify-end gap-2 sm:gap-2.5 w-28 sm:w-36">
+        <button
+          onClick={onOpenLevels}
+          aria-label="Choose Level"
+          title="Levels"
+          className="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
+          </svg>
+        </button>
+
+        <button
+          onClick={onToggleSound}
+          aria-label="Toggle Sound"
+          className="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
+        >
+          {soundEnabled ? (
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fillOpacity="0.2" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fillOpacity="0.2" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          )}
+        </button>
+
+        <button
+          onClick={onTogglePause}
+          aria-label="Pause or Resume"
+          className="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
+        >
+          {isPaused ? (
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.8" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.8" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
