@@ -284,7 +284,7 @@ export default function App() {
           levels={LEVELS}
           currentLevelIndex={levelIndex}
           completedIds={completedIds}
-          bgImage="/sunset-bg.png"
+          bgImage="/sunset-bg.jpg"
           onPlayLevel={handleSelectLevel}
           onBack={() => setShowLevelSelect(false)}
         />

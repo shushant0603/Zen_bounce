@@ -2,7 +2,7 @@ import { useState } from 'react';
 import LivingBallAvatar from './LivingBallAvatar';
 
 export default function HomeMenu({
-  bgImage = '/sunset-bg.png',
+  bgImage = '/sunset-bg.jpg',
   totalRings = 0,
   isMuted = false,
   canInstall = false,
