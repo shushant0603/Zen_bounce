@@ -28,7 +28,7 @@ export default function LevelSelect({
   levels = [],
   currentLevelIndex = 0,
   completedIds = [],
-  bgImage = '/Gemini_Generated_Image_864e5ccc4a887b74.png',
+  bgImage = '/sunset-bg.jpg',
 }) {
   const mappedLevels = useMemo(
     () =>

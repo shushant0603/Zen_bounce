@@ -22,7 +22,6 @@ export default function App() {
   const [gameState, setGameState] = useState('welcome'); // 'welcome' | 'playing' | 'paused' | 'complete'
   const [showLevelSelect, setShowLevelSelect] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [bubbleTimeLeft, setBubbleTimeLeft] = useState(0);
   const [waterTimeLeft, setWaterTimeLeft] = useState(0);
@@ -40,23 +39,8 @@ export default function App() {
   const keysRef = useRef({ left: false, right: false, jump: false, down: false });
   const { canInstall, isIOS, showManualHint, promptInstall } = usePwaInstall();
   const currentLevel = LEVELS[levelIndex];
-  const canFullscreen =
-    typeof document !== 'undefined' &&
-    Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-    };
-  }, []);
-
-  const enterImmersiveLandscape = async () => {
+  const enterImmersiveLandscape = useCallback(async () => {
     try {
       const el = document.documentElement;
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -77,20 +61,24 @@ export default function App() {
     } catch {
       // ignore orientation lock rejection (e.g. iOS Safari)
     }
-  };
+  }, []);
 
-  const handleToggleFullscreen = async () => {
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      try {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } catch {
-        // ignore
+  // Keep mobile always in immersive fullscreen + landscape on any user interaction
+  useEffect(() => {
+    const isTouchMobile = window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouchMobile) return;
+
+    const ensureFullscreen = () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        enterImmersiveLandscape();
       }
-    } else {
-      await enterImmersiveLandscape();
-    }
-  };
+    };
+
+    window.addEventListener('pointerdown', ensureFullscreen, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', ensureFullscreen);
+    };
+  }, [enterImmersiveLandscape]);
 
   // Global keyboard controls
   useEffect(() => {
@@ -236,11 +224,8 @@ export default function App() {
         subtitleColor={currentLevel.theme.subtitleColor}
         soundEnabled={soundEnabled}
         isPaused={gameState === 'paused'}
-        isFullscreen={isFullscreen}
-        canFullscreen={canFullscreen}
         onToggleSound={handleToggleSound}
         onTogglePause={handleTogglePause}
-        onToggleFullscreen={handleToggleFullscreen}
         onOpenLevels={() => setShowLevelSelect(true)}
       />
 

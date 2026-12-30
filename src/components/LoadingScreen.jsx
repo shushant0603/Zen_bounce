@@ -5,6 +5,10 @@ export default function LoadingScreen({ onComplete }) {
   const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
+    // Preload menu/level-select background during the 5s splash screen
+    const bgPreload = new Image();
+    bgPreload.src = '/sunset-bg.jpg';
+
     const duration = 5200; // 5.2s smooth 0 -> 100 animation
     const start = performance.now();
     let rafId = 0;
@@ -33,14 +37,15 @@ export default function LoadingScreen({ onComplete }) {
 
   return (
     <div
-      className={`absolute inset-0 z-40 flex flex-col items-center justify-end pb-8 sm:pb-12 transition-opacity duration-500 ${
+      className={`absolute inset-0 z-40 flex flex-col items-center justify-end pb-8 sm:pb-12 transition-opacity duration-500 bg-gradient-to-b from-[#c89bc9] via-[#f0a7b8] to-[#fae6b8] ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* Full-bleed splash artwork */}
       <img
-        src="/main.png"
+        src="/main.jpg"
         alt="Zen Bounce"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
       />
 

@@ -35,11 +35,8 @@ export default function Hud({
   subtitleColor,
   soundEnabled,
   isPaused,
-  isFullscreen,
-  canFullscreen,
   onToggleSound,
   onTogglePause,
-  onToggleFullscreen,
   onOpenLevels,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -92,31 +89,6 @@ export default function Hud({
       <div className="pointer-events-auto relative flex items-center justify-end w-12 sm:w-44">
         {/* Desktop action buttons */}
         <div className="hud-desktop-actions items-center justify-end gap-2.5">
-          {canFullscreen && (
-            <button
-              onClick={onToggleFullscreen}
-              aria-label="Toggle Fullscreen"
-              title="Fullscreen"
-              className="glass-pill w-11 h-11 rounded-full flex items-center justify-center text-[#5e3830] hover:bg-white/60 active:scale-95 transition cursor-pointer"
-            >
-              {isFullscreen ? (
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="4 14 10 14 10 20" />
-                  <polyline points="20 10 14 10 14 4" />
-                  <line x1="14" y1="10" x2="21" y2="3" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              )}
-            </button>
-          )}
-
           <button
             onClick={onOpenLevels}
             aria-label="Choose Level"
@@ -239,21 +211,6 @@ export default function Hud({
                 )}
                 <span>{isPaused ? 'Resume' : 'Pause'}</span>
               </button>
-
-              {canFullscreen && (
-                <button
-                  onClick={() => handleAction(onToggleFullscreen)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#5e3830] bg-white/40 hover:bg-white/75 active:scale-95 transition cursor-pointer"
-                >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="15 3 21 3 21 9" />
-                    <polyline points="9 21 3 21 3 15" />
-                    <line x1="21" y1="3" x2="14" y2="10" />
-                    <line x1="3" y1="21" x2="10" y2="14" />
-                  </svg>
-                  <span>{isFullscreen ? 'Exit Full' : 'Fullscreen'}</span>
-                </button>
-              )}
             </div>
           )}
         </div>
