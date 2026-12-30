@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { audio } from '../game/audio';
 import { createBall, updateBallExpressions } from '../game/ball';
+import { checkObstacleCollision, createObstacles, updateObstacles } from '../game/obstacles';
 import {
   drawAmbientParticles,
   drawBall,
@@ -12,6 +13,7 @@ import {
   drawLogPlatforms,
   drawMountains,
   drawMushroom,
+  drawObstacles,
   drawSkyAndSun,
   drawTerrain,
   drawWater,
@@ -65,6 +67,7 @@ export default function GameCanvas({
         collected: false,
         bobOffset: i * 1.1,
       })),
+      obstacles: createObstacles(lvl.obstacles),
       lastReportedBubbleSec: 0,
       clouds: lvl.clouds.map((c) => ({ ...c })),
       stars: Array.from({ length: 42 }, () => ({
@@ -304,7 +307,7 @@ export default function GameCanvas({
         if (ball.waterTimer >= 5 && !sim.gameOverTriggered && !sim.completionTriggered) {
           sim.gameOverTriggered = true;
           audio.playWaterGameOver();
-          onGameOver();
+          onGameOver('water');
           return;
         }
       } else if (ball.waterTimer > 0) {
@@ -312,6 +315,27 @@ export default function GameCanvas({
         if (sim.lastReportedWaterSec !== 0) {
           sim.lastReportedWaterSec = 0;
           onWaterTimerChange(0);
+        }
+      }
+
+      // Update patrolling obstacles & check collision
+      updateObstacles(sim.obstacles, dt);
+      const hitObs = checkObstacleCollision(ball, sim.obstacles);
+      if (hitObs && !sim.gameOverTriggered && !sim.completionTriggered) {
+        if (ball.bubbleTimer > 0) {
+          // Bubble shield gently bounces away from obstacle
+          const dx = ball.x - hitObs.x || 1;
+          const dy = ball.y - hitObs.y || -1;
+          const len = Math.hypot(dx, dy) || 1;
+          ball.vx = (dx / len) * 260;
+          ball.vy = (dy / len) * 240;
+          audio.playBounce(0.5);
+          spawnSparkles(ball.x, ball.y, 10, '#C7F4FF');
+        } else {
+          sim.gameOverTriggered = true;
+          audio.playWaterGameOver();
+          onGameOver('obstacle');
+          return;
         }
       }
 
@@ -472,6 +496,7 @@ export default function GameCanvas({
       drawLogPlatforms(ctx, lvl.logPlatforms, time);
       drawGoldenRings(ctx, sim.rings, time);
       drawBubblePowerups(ctx, sim.powerups, time);
+      drawObstacles(ctx, sim.obstacles, time);
 
       // Particles
       sim.particles.forEach((p) => {

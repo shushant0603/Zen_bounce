@@ -514,6 +514,225 @@ function drawBallFace(ctx, ball, time = 0) {
   }
 }
 
+function drawHedgehog(ctx, obs, time) {
+  ctx.save();
+  ctx.translate(obs.x, obs.y);
+  ctx.scale(obs.dir, 1);
+
+  const walk = Math.sin(time * 9 + obs.phase) * 2;
+
+  // Soft shadow
+  ctx.fillStyle = 'rgba(50, 30, 20, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 24, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Little feet
+  ctx.fillStyle = '#8b8a85';
+  ctx.beginPath();
+  ctx.ellipse(-10 + walk, -3, 5, 3.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(10 - walk, -3, 5, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Leafy spiky shell
+  ctx.fillStyle = '#6c7c48';
+  ctx.beginPath();
+  ctx.arc(-3, -15, 20, Math.PI * 0.92, Math.PI * 2.02);
+  ctx.fill();
+
+  // Cute spines
+  ctx.fillStyle = '#88995b';
+  for (let a = Math.PI * 1.05; a <= Math.PI * 1.85; a += 0.26) {
+    const sx = -3 + Math.cos(a) * 21;
+    const sy = -15 + Math.sin(a) * 21;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Soft grey-cream face
+  ctx.fillStyle = '#d4d0c8';
+  ctx.beginPath();
+  ctx.ellipse(12, -13, 14, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sleepy half-lidded eye
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(14, -15, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2d2522';
+  ctx.beginPath();
+  ctx.arc(15, -14.5, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b9b4ab';
+  ctx.fillRect(10, -19, 8, 3.2);
+
+  // Tiny nose
+  ctx.fillStyle = '#4a3832';
+  ctx.beginPath();
+  ctx.arc(25, -12, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawStoneGolem(ctx, obs, time) {
+  ctx.save();
+  ctx.translate(obs.x, obs.y);
+  ctx.scale(obs.dir, 1);
+
+  const step = Math.sin(time * 7 + obs.phase) * 3;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(50, 30, 20, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 20, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Legs
+  ctx.fillStyle = '#7b8086';
+  ctx.beginPath();
+  ctx.roundRect(-11, -12 + step * 0.5, 8, 12, 4);
+  ctx.roundRect(3, -12 - step * 0.5, 8, 12, 4);
+  ctx.fill();
+
+  // Boxy stone body
+  const bodyGrad = ctx.createLinearGradient(-18, -44, 18, -10);
+  bodyGrad.addColorStop(0, '#a8adb3');
+  bodyGrad.addColorStop(1, '#7a8087');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.roundRect(-18, -42, 36, 32, 9);
+  ctx.fill();
+
+  // Acorn cap
+  ctx.fillStyle = '#8b5e3c';
+  ctx.beginPath();
+  ctx.ellipse(0, -43, 19, 9, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6f482b';
+  ctx.fillRect(-19, -44, 38, 4);
+  // Little green leaf on cap
+  ctx.fillStyle = '#7ea850';
+  ctx.beginPath();
+  ctx.ellipse(7, -53, 8, 3.5, -0.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Unbothered sleepy eyes
+  ctx.fillStyle = '#fffdf9';
+  ctx.beginPath();
+  ctx.arc(-6, -27, 4, 0, Math.PI * 2);
+  ctx.arc(8, -27, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2d2926';
+  ctx.beginPath();
+  ctx.arc(-5, -26.5, 2, 0, Math.PI * 2);
+  ctx.arc(9, -26.5, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8e9399';
+  ctx.fillRect(-11, -32, 10, 3.8);
+  ctx.fillRect(3, -32, 10, 3.8);
+
+  // Tiny frown
+  ctx.strokeStyle = '#3d3734';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-2, -19);
+  ctx.lineTo(4, -19);
+  ctx.stroke();
+
+  // Tiny glowing lantern held in front
+  const glow = ctx.createRadialGradient(22, -22, 1, 22, -22, 16);
+  glow.addColorStop(0, 'rgba(255, 224, 128, 0.85)');
+  glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(22, -22, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffe58f';
+  ctx.fillRect(19, -26, 6, 8);
+
+  ctx.restore();
+}
+
+function drawGrumpyCloud(ctx, obs) {
+  ctx.save();
+  ctx.translate(obs.x, obs.y);
+
+  // Soft pastel cloud puffs
+  ctx.fillStyle = '#dce8f5';
+  ctx.beginPath();
+  ctx.arc(-14, 2, 14, 0, Math.PI * 2);
+  ctx.arc(14, 2, 14, 0, Math.PI * 2);
+  ctx.arc(0, -6, 17, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#eef5fc';
+  ctx.beginPath();
+  ctx.arc(-10, -2, 11, 0, Math.PI * 2);
+  ctx.arc(10, -2, 11, 0, Math.PI * 2);
+  ctx.arc(0, -8, 13, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Closed sleepy/grumpy eyes
+  ctx.strokeStyle = '#4f5d73';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  [-8, 8].forEach((ex) => {
+    ctx.beginPath();
+    ctx.arc(ex, -1, 3.8, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  });
+
+  // Tiny grumpy frown
+  ctx.beginPath();
+  ctx.arc(0, 7, 3.5, Math.PI + 0.3, Math.PI * 2 - 0.3);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawWoodenWheel(ctx, obs) {
+  ctx.save();
+  ctx.translate(obs.x, obs.y);
+  ctx.rotate(obs.angle);
+
+  // Outer wooden rim
+  ctx.strokeStyle = '#8b5e3c';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, obs.radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Spokes
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * -obs.radius, Math.sin(a) * -obs.radius);
+    ctx.lineTo(Math.cos(a) * obs.radius, Math.sin(a) * obs.radius);
+    ctx.stroke();
+  }
+
+  // Center hub
+  ctx.fillStyle = '#6f472c';
+  ctx.beginPath();
+  ctx.arc(0, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+export function drawObstacles(ctx, obstacles, time) {
+  obstacles.forEach((obs) => {
+    if (obs.type === 'hedgehog') drawHedgehog(ctx, obs, time);
+    else if (obs.type === 'golem') drawStoneGolem(ctx, obs, time);
+    else if (obs.type === 'cloud') drawGrumpyCloud(ctx, obs);
+    else if (obs.type === 'wheel') drawWoodenWheel(ctx, obs);
+  });
+}
+
 export function drawBubblePowerups(ctx, powerups, time) {
   powerups.forEach((p) => {
     if (p.collected) return;

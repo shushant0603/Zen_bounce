@@ -80,6 +80,11 @@ export const LEVELS = [
       { x: 705, y: 390, type: 'bubble' },
       { x: 1890, y: 375, type: 'bubble' },
     ],
+    obstacles: [
+      { type: 'hedgehog', x: 1450, y: 465, minX: 1360, maxX: 1650, speed: 52 },
+      { type: 'cloud', x: 1090, y: 175, minY: 145, maxY: 225, speed: 34 },
+      { type: 'golem', x: 2660, y: 470, minX: 2560, maxX: 2810, speed: 46 },
+    ],
     lanterns: [
       { x: 210, y: 500 }, { x: 690, y: 440 }, { x: 1380, y: 465 },
       { x: 1850, y: 425 }, { x: 2600, y: 470 }, { x: 3180, y: 420 },
@@ -190,6 +195,12 @@ export const LEVELS = [
     powerups: [
       { x: 685, y: 410, type: 'bubble' },
       { x: 1980, y: 365, type: 'bubble' },
+    ],
+    obstacles: [
+      { type: 'hedgehog', x: 540, y: 465, minX: 455, maxX: 710, speed: 58 },
+      { type: 'wheel', x: 1185, y: 445, speed: 55 },
+      { type: 'golem', x: 1860, y: 420, minX: 1745, maxX: 2015, speed: 50 },
+      { type: 'cloud', x: 2380, y: 165, minY: 135, maxY: 220, speed: 38 },
     ],
     lanterns: [
       { x: 180, y: 500 }, { x: 680, y: 465 }, { x: 1440, y: 470 },
@@ -306,6 +317,12 @@ export const LEVELS = [
     powerups: [
       { x: 785, y: 345, type: 'bubble' },
       { x: 2320, y: 320, type: 'bubble' },
+    ],
+    obstacles: [
+      { type: 'hedgehog', x: 1580, y: 465, minX: 1470, maxX: 1730, speed: 62 },
+      { type: 'cloud', x: 1190, y: 140, minY: 120, maxY: 205, speed: 40 },
+      { type: 'golem', x: 2220, y: 375, minX: 2110, maxX: 2350, speed: 52 },
+      { type: 'wheel', x: 2730, y: 430, speed: 62 },
     ],
     lanterns: [
       { x: 280, y: 500 }, { x: 780, y: 400 }, { x: 1500, y: 465 },
@@ -425,6 +442,13 @@ export const LEVELS = [
       { x: 690, y: 375, type: 'bubble' },
       { x: 2120, y: 350, type: 'bubble' },
       { x: 3320, y: 390, type: 'bubble' },
+    ],
+    obstacles: [
+      { type: 'cloud', x: 1100, y: 135, minY: 115, maxY: 195, speed: 42 },
+      { type: 'hedgehog', x: 1680, y: 455, minX: 1575, maxX: 1825, speed: 65 },
+      { type: 'cloud', x: 2550, y: 135, minY: 115, maxY: 195, speed: 44 },
+      { type: 'golem', x: 3540, y: 385, minX: 3420, maxX: 3700, speed: 56 },
+      { type: 'wheel', x: 3980, y: 270, speed: 65 },
     ],
     lanterns: [
       { x: 170, y: 500 }, { x: 680, y: 430 }, { x: 1610, y: 455 },

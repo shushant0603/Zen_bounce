@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import GameCanvas from './components/GameCanvas';
+import HomeMenu from './components/HomeMenu';
 import Hud from './components/Hud';
+import LoadingScreen from './components/LoadingScreen';
+import LevelSelect from './components/LevelSelect';
 import {
   CompleteOverlay,
   GameOverOverlay,
-  LevelSelectOverlay,
   PauseOverlay,
-  WelcomeOverlay,
 } from './components/Overlays';
 import TouchControls from './components/TouchControls';
 import { audio } from './game/audio';
@@ -17,6 +18,7 @@ const STORAGE_KEY = 'zen_bounce_completed_levels';
 
 export default function App() {
   const [levelIndex, setLevelIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const [gameState, setGameState] = useState('welcome'); // 'welcome' | 'playing' | 'paused' | 'complete'
   const [showLevelSelect, setShowLevelSelect] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -24,6 +26,7 @@ export default function App() {
   const [resetSignal, setResetSignal] = useState(0);
   const [bubbleTimeLeft, setBubbleTimeLeft] = useState(0);
   const [waterTimeLeft, setWaterTimeLeft] = useState(0);
+  const [gameOverReason, setGameOverReason] = useState('water');
   const [ringProgress, setRingProgress] = useState({ collected: 0, total: LEVELS[0].rings.length });
   const [completedIds, setCompletedIds] = useState(() => {
     try {
@@ -140,7 +143,8 @@ export default function App() {
     setWaterTimeLeft(secondsLeft);
   }, []);
 
-  const handleGameOver = useCallback(() => {
+  const handleGameOver = useCallback((reason = 'water') => {
+    setGameOverReason(reason);
     setGameState('gameover');
   }, []);
 
@@ -201,10 +205,15 @@ export default function App() {
     }
   };
 
+  const handleLoadingComplete = useCallback(() => {
+    setIsLoading(false);
+  }, []);
+
   const showGameplayUI = gameState !== 'welcome';
 
   return (
     <div className="game-stage">
+      {isLoading && <LoadingScreen onComplete={handleLoadingComplete} />}
       <GameCanvas
         level={currentLevel}
         gameState={showLevelSelect ? 'paused' : gameState}
@@ -242,14 +251,19 @@ export default function App() {
       />
 
       {gameState === 'welcome' && !showLevelSelect && (
-        <WelcomeOverlay
-          level={currentLevel}
-          onStart={handleStart}
-          onOpenLevels={() => setShowLevelSelect(true)}
+        <HomeMenu
+          totalRings={completedIds.reduce((sum, id) => {
+            const lvl = LEVELS.find((l) => l.id === id);
+            return sum + (lvl ? lvl.rings.length : 0);
+          }, 0)}
+          isMuted={!soundEnabled}
           canInstall={canInstall}
-          onInstall={promptInstall}
           showManualHint={showManualHint}
           isIOS={isIOS}
+          onPlay={handleStart}
+          onOpenLevels={() => setShowLevelSelect(true)}
+          onInstall={promptInstall}
+          onToggleMute={handleToggleSound}
         />
       )}
 
@@ -274,18 +288,20 @@ export default function App() {
       {gameState === 'gameover' && !showLevelSelect && (
         <GameOverOverlay
           level={currentLevel}
+          reason={gameOverReason}
           onRetry={handleRestart}
           onOpenLevels={() => setShowLevelSelect(true)}
         />
       )}
 
       {showLevelSelect && (
-        <LevelSelectOverlay
+        <LevelSelect
           levels={LEVELS}
           currentLevelIndex={levelIndex}
           completedIds={completedIds}
-          onSelectLevel={handleSelectLevel}
-          onClose={() => setShowLevelSelect(false)}
+          bgImage="/sunset-bg.png"
+          onPlayLevel={handleSelectLevel}
+          onBack={() => setShowLevelSelect(false)}
         />
       )}
     </div>
