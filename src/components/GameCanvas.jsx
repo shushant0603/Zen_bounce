@@ -5,6 +5,7 @@ import {
   drawAmbientParticles,
   drawBall,
   drawBambooGrove,
+  drawBubblePowerups,
   drawCherryTree,
   drawGoldenRings,
   drawLantern,
@@ -23,7 +24,10 @@ export default function GameCanvas({
   resetSignal,
   keysRef,
   onRingCountChange,
+  onBubbleTimerChange,
+  onWaterTimerChange,
   onLevelComplete,
+  onGameOver,
 }) {
   const canvasRef = useRef(null);
   const gameStateRef = useRef(gameState);
@@ -53,6 +57,15 @@ export default function GameCanvas({
         bobOffset: i * 0.55,
         shimmer: i * 0.9,
       })),
+      powerups: (lvl.powerups || []).map((p, i) => ({
+        x: p.x,
+        y: p.y,
+        baseY: p.y,
+        type: p.type,
+        collected: false,
+        bobOffset: i * 1.1,
+      })),
+      lastReportedBubbleSec: 0,
       clouds: lvl.clouds.map((c) => ({ ...c })),
       stars: Array.from({ length: 42 }, () => ({
         nx: Math.random(),
@@ -75,10 +88,14 @@ export default function GameCanvas({
       floatingNotes: [],
       cameraX: 0,
       collectedCount: 0,
+      lastReportedWaterSec: 0,
       completionTriggered: false,
+      gameOverTriggered: false,
     };
     onRingCountChange(0, lvl.rings.length);
-  }, [level, resetSignal, onRingCountChange]);
+    onBubbleTimerChange(0);
+    onWaterTimerChange(0);
+  }, [level, resetSignal, onRingCountChange, onBubbleTimerChange, onWaterTimerChange]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -192,55 +209,122 @@ export default function GameCanvas({
       const { ball } = sim;
       const keys = keysRef.current;
 
-      // Horizontal rolling force with smooth momentum
-      const accel = ball.onGround ? 920 : 620;
-      const maxSpeed = 340;
-      if (keys.left) ball.vx -= accel * dt;
-      if (keys.right) ball.vx += accel * dt;
-
-      // Gentle damping
-      ball.vx *= Math.pow(ball.onGround ? 0.25 : 0.72, dt);
-      ball.vx = Math.max(-maxSpeed, Math.min(maxSpeed, ball.vx));
-
-      // Gravity (gentler in water)
-      const gravity = ball.inWater ? 340 : 860;
-      ball.vy += gravity * dt;
-
-      // Gentle water buoyancy (no drowning / no game over)
-      const inRiverX = lvl.rivers.some((r) => ball.x > r.minX && ball.x < r.maxX);
-      const wasInWater = ball.inWater;
-      ball.inWater = inRiverX && ball.y + ball.radius > lvl.waterLevel;
-
-      if (ball.inWater) {
-        const depth = ball.y + ball.radius - lvl.waterLevel;
-        ball.vy -= depth * 18.5 * dt;
-        ball.vy *= Math.pow(0.28, dt);
-        ball.onGround = true;
-
-        if (!wasInWater && ball.vy > 40) {
-          audio.playWaterSplash();
-          sim.ripples.push({ x: ball.x, y: lvl.waterLevel, r: 8, maxR: 65, alpha: 0.9 });
-          spawnSparkles(ball.x, lvl.waterLevel, 8, '#E6F9FF');
+      // Update active Bubble Power-up timer
+      if (ball.bubbleTimer > 0) {
+        ball.bubbleTimer = Math.max(0, ball.bubbleTimer - dt);
+        const secLeft = Math.ceil(ball.bubbleTimer);
+        if (secLeft !== sim.lastReportedBubbleSec) {
+          sim.lastReportedBubbleSec = secLeft;
+          onBubbleTimerChange(secLeft);
         }
-        if (Math.abs(ball.vx) > 35 && Math.random() < dt * 4) {
-          sim.ripples.push({ x: ball.x, y: lvl.waterLevel, r: 5, maxR: 38, alpha: 0.6 });
+        if (ball.bubbleTimer === 0) {
+          audio.playBubblePop();
+          spawnSparkles(ball.x, ball.y, 16, '#D6F6FF');
         }
       }
 
-      // Jump / Bounce input
-      if (keys.jump && ball.onGround) {
-        ball.vy = ball.inWater ? -460 : -525;
+      if (ball.bubbleTimer > 0) {
+        // Floating Bubble Mode: free 4-directional air control
+        const floatAccelX = 780;
+        const floatAccelY = 720;
+        const maxFloatX = 300;
+        const maxFloatY = 240;
+
+        if (keys.left) ball.vx -= floatAccelX * dt;
+        if (keys.right) ball.vx += floatAccelX * dt;
+        if (keys.jump) ball.vy -= floatAccelY * dt;
+        if (keys.down) ball.vy += floatAccelY * dt;
+
+        // Subtle dreamy hover when idle
+        if (!keys.jump && !keys.down) {
+          ball.vy += Math.sin(time * 2.6) * 28 * dt;
+        }
+
+        ball.vx *= Math.pow(0.32, dt);
+        ball.vy *= Math.pow(0.22, dt);
+        ball.vx = Math.max(-maxFloatX, Math.min(maxFloatX, ball.vx));
+        ball.vy = Math.max(-maxFloatY, Math.min(maxFloatY, ball.vy));
+        ball.inWater = false;
         ball.onGround = false;
-        ball.squashX = 0.84;
-        ball.squashY = 1.18;
-        audio.playBounce(0.65);
-        spawnSparkles(ball.x, ball.y + ball.radius, 6, '#FFF7D6');
+      } else {
+        // Normal Rolling & Bouncing Physics
+        const accel = ball.onGround ? 920 : 620;
+        const maxSpeed = 340;
+        if (keys.left) ball.vx -= accel * dt;
+        if (keys.right) ball.vx += accel * dt;
+
+        // Gentle damping
+        ball.vx *= Math.pow(ball.onGround ? 0.25 : 0.72, dt);
+        ball.vx = Math.max(-maxSpeed, Math.min(maxSpeed, ball.vx));
+
+        // Gravity (gentler in water)
+        const gravity = ball.inWater ? 340 : 860;
+        ball.vy += gravity * dt;
+
+        // Gentle water buoyancy (no drowning / no game over)
+        const inRiverX = lvl.rivers.some((r) => ball.x > r.minX && ball.x < r.maxX);
+        const wasInWater = ball.inWater;
+        ball.inWater = inRiverX && ball.y + ball.radius > lvl.waterLevel;
+
+        if (ball.inWater) {
+          const depth = ball.y + ball.radius - lvl.waterLevel;
+          ball.vy -= depth * 18.5 * dt;
+          ball.vy *= Math.pow(0.28, dt);
+          ball.onGround = true;
+
+          if (!wasInWater && ball.vy > 40) {
+            audio.playWaterSplash();
+            sim.ripples.push({ x: ball.x, y: lvl.waterLevel, r: 8, maxR: 65, alpha: 0.9 });
+            spawnSparkles(ball.x, lvl.waterLevel, 8, '#E6F9FF');
+          }
+          if (Math.abs(ball.vx) > 35 && Math.random() < dt * 4) {
+            sim.ripples.push({ x: ball.x, y: lvl.waterLevel, r: 5, maxR: 38, alpha: 0.6 });
+          }
+        }
+
+        // Jump / Bounce input
+        if (keys.jump && ball.onGround) {
+          ball.vy = ball.inWater ? -460 : -525;
+          ball.onGround = false;
+          ball.squashX = 0.84;
+          ball.squashY = 1.18;
+          audio.playBounce(0.65);
+          spawnSparkles(ball.x, ball.y + ball.radius, 6, '#FFF7D6');
+        }
+      }
+
+      // Track 5-second water limit (Game Over if in water > 5s)
+      if (ball.inWater) {
+        ball.waterTimer += dt;
+        const secLeft = Math.max(0, Math.ceil(5 - ball.waterTimer));
+        if (secLeft !== sim.lastReportedWaterSec) {
+          sim.lastReportedWaterSec = secLeft;
+          onWaterTimerChange(secLeft);
+        }
+        if (ball.waterTimer >= 5 && !sim.gameOverTriggered && !sim.completionTriggered) {
+          sim.gameOverTriggered = true;
+          audio.playWaterGameOver();
+          onGameOver();
+          return;
+        }
+      } else if (ball.waterTimer > 0) {
+        ball.waterTimer = 0;
+        if (sim.lastReportedWaterSec !== 0) {
+          sim.lastReportedWaterSec = 0;
+          onWaterTimerChange(0);
+        }
       }
 
       // Move ball
       ball.x += ball.vx * dt;
       ball.y += ball.vy * dt;
       ball.rotation += (ball.vx * dt) / ball.radius;
+
+      // Sky ceiling clamp
+      if (ball.y < 70) {
+        ball.y = 70;
+        ball.vy = Math.max(0, ball.vy);
+      }
 
       // World horizontal bounds
       if (ball.x < ball.radius + 10) {
@@ -285,6 +369,21 @@ export default function GameCanvas({
           color: Math.random() > 0.4 ? '#FFF9E2' : '#FFE082',
         });
       }
+
+      // Collect bubble power-ups
+      sim.powerups.forEach((p) => {
+        if (p.collected) return;
+        p.y = p.baseY + Math.sin(time * 2.2 + p.bobOffset) * 8;
+        const dist = Math.hypot(ball.x - p.x, ball.y - p.y);
+        if (dist < ball.radius + 26) {
+          p.collected = true;
+          ball.bubbleTimer = 10;
+          sim.lastReportedBubbleSec = 10;
+          onBubbleTimerChange(10);
+          audio.playBubblePickup();
+          spawnSparkles(p.x, p.y, 20, '#C7F4FF');
+        }
+      });
 
       // Collect golden rings
       sim.rings.forEach((ring) => {
@@ -372,6 +471,7 @@ export default function GameCanvas({
       lvl.mushrooms.forEach((m) => drawMushroom(ctx, m.x, m.y, m.s));
       drawLogPlatforms(ctx, lvl.logPlatforms, time);
       drawGoldenRings(ctx, sim.rings, time);
+      drawBubblePowerups(ctx, sim.powerups, time);
 
       // Particles
       sim.particles.forEach((p) => {
@@ -383,7 +483,7 @@ export default function GameCanvas({
       });
       ctx.globalAlpha = 1;
 
-      drawBall(ctx, sim.ball);
+      drawBall(ctx, sim.ball, time);
 
       // Floating musical notes
       ctx.font = 'bold 24px Quicksand, sans-serif';
@@ -420,7 +520,7 @@ export default function GameCanvas({
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('orientationchange', resizeCanvas);
     };
-  }, [keysRef, onLevelComplete, onRingCountChange]);
+  }, [keysRef, onBubbleTimerChange, onGameOver, onLevelComplete, onRingCountChange, onWaterTimerChange]);
 
   return <canvas ref={canvasRef} />;
 }

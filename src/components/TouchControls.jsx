@@ -35,7 +35,7 @@ function TouchButton({ ariaLabel, className, onPressChange, children }) {
   );
 }
 
-export default function TouchControls({ visible, keysRef }) {
+export default function TouchControls({ visible, keysRef, isBubbleActive }) {
   const setKey = (name, value) => {
     keysRef.current[name] = value;
   };
@@ -68,9 +68,21 @@ export default function TouchControls({ visible, keysRef }) {
         </TouchButton>
       </div>
 
-      <div className="pointer-events-auto">
+      <div className="pointer-events-auto flex items-center gap-3">
+        {isBubbleActive && (
+          <TouchButton
+            ariaLabel="Float Down"
+            className="w-14 h-14 sm:w-16 sm:h-16"
+            onPressChange={(v) => setKey('down', v)}
+          >
+            <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </TouchButton>
+        )}
+
         <TouchButton
-          ariaLabel="Bounce"
+          ariaLabel={isBubbleActive ? 'Float Up' : 'Bounce'}
           className="w-16 h-16 sm:w-18 sm:h-18"
           onPressChange={(v) => setKey('jump', v)}
         >

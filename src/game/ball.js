@@ -23,6 +23,8 @@ export function createBall(spawn = { x: 240, y: 380 }) {
     isBlinking: false,
     blinkDuration: 0,
     trailTimer: 0,
+    bubbleTimer: 0,
+    waterTimer: 0,
   };
 }
 

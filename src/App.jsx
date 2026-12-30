@@ -3,6 +3,7 @@ import GameCanvas from './components/GameCanvas';
 import Hud from './components/Hud';
 import {
   CompleteOverlay,
+  GameOverOverlay,
   LevelSelectOverlay,
   PauseOverlay,
   WelcomeOverlay,
@@ -21,6 +22,8 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
+  const [bubbleTimeLeft, setBubbleTimeLeft] = useState(0);
+  const [waterTimeLeft, setWaterTimeLeft] = useState(0);
   const [ringProgress, setRingProgress] = useState({ collected: 0, total: LEVELS[0].rings.length });
   const [completedIds, setCompletedIds] = useState(() => {
     try {
@@ -31,7 +34,7 @@ export default function App() {
     }
   });
 
-  const keysRef = useRef({ left: false, right: false, jump: false });
+  const keysRef = useRef({ left: false, right: false, jump: false, down: false });
   const { canInstall, isIOS, showManualHint, promptInstall } = usePwaInstall();
   const currentLevel = LEVELS[levelIndex];
   const canFullscreen =
@@ -95,6 +98,10 @@ export default function App() {
         keysRef.current.jump = true;
         e.preventDefault();
       }
+      if (['ArrowDown', 'KeyS'].includes(e.code)) {
+        keysRef.current.down = true;
+        e.preventDefault();
+      }
       if (e.code === 'Escape') {
         if (showLevelSelect) {
           setShowLevelSelect(false);
@@ -110,6 +117,7 @@ export default function App() {
       if (['ArrowLeft', 'KeyA'].includes(e.code)) keysRef.current.left = false;
       if (['ArrowRight', 'KeyD'].includes(e.code)) keysRef.current.right = false;
       if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keysRef.current.jump = false;
+      if (['ArrowDown', 'KeyS'].includes(e.code)) keysRef.current.down = false;
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -122,6 +130,18 @@ export default function App() {
 
   const handleRingCountChange = useCallback((collected, total) => {
     setRingProgress({ collected, total });
+  }, []);
+
+  const handleBubbleTimerChange = useCallback((secondsLeft) => {
+    setBubbleTimeLeft(secondsLeft);
+  }, []);
+
+  const handleWaterTimerChange = useCallback((secondsLeft) => {
+    setWaterTimeLeft(secondsLeft);
+  }, []);
+
+  const handleGameOver = useCallback(() => {
+    setGameState('gameover');
   }, []);
 
   const handleLevelComplete = useCallback((completedLevelId) => {
@@ -191,13 +211,18 @@ export default function App() {
         resetSignal={resetSignal}
         keysRef={keysRef}
         onRingCountChange={handleRingCountChange}
+        onBubbleTimerChange={handleBubbleTimerChange}
+        onWaterTimerChange={handleWaterTimerChange}
         onLevelComplete={handleLevelComplete}
+        onGameOver={handleGameOver}
       />
 
       <Hud
         visible={showGameplayUI}
         collectedCount={ringProgress.collected}
         totalRings={ringProgress.total}
+        bubbleTimeLeft={bubbleTimeLeft}
+        waterTimeLeft={waterTimeLeft}
         levelSubtitle={currentLevel.subtitle}
         subtitleColor={currentLevel.theme.subtitleColor}
         soundEnabled={soundEnabled}
@@ -210,7 +235,11 @@ export default function App() {
         onOpenLevels={() => setShowLevelSelect(true)}
       />
 
-      <TouchControls visible={showGameplayUI && !showLevelSelect} keysRef={keysRef} />
+      <TouchControls
+        visible={showGameplayUI && !showLevelSelect}
+        keysRef={keysRef}
+        isBubbleActive={bubbleTimeLeft > 0}
+      />
 
       {gameState === 'welcome' && !showLevelSelect && (
         <WelcomeOverlay
@@ -238,6 +267,14 @@ export default function App() {
           hasNextLevel={levelIndex < LEVELS.length - 1}
           onNextLevel={handleNextLevel}
           onPlayAgain={handleRestart}
+          onOpenLevels={() => setShowLevelSelect(true)}
+        />
+      )}
+
+      {gameState === 'gameover' && !showLevelSelect && (
+        <GameOverOverlay
+          level={currentLevel}
+          onRetry={handleRestart}
           onOpenLevels={() => setShowLevelSelect(true)}
         />
       )}

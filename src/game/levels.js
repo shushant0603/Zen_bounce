@@ -76,6 +76,10 @@ export const LEVELS = [
       { x: 2805, y: 255 },
       { x: 3060, y: 325 },
     ],
+    powerups: [
+      { x: 705, y: 390, type: 'bubble' },
+      { x: 1890, y: 375, type: 'bubble' },
+    ],
     lanterns: [
       { x: 210, y: 500 }, { x: 690, y: 440 }, { x: 1380, y: 465 },
       { x: 1850, y: 425 }, { x: 2600, y: 470 }, { x: 3180, y: 420 },
@@ -182,6 +186,10 @@ export const LEVELS = [
       { x: 3330, y: 205 },
       { x: 3480, y: 320 },
       { x: 3610, y: 320 },
+    ],
+    powerups: [
+      { x: 685, y: 410, type: 'bubble' },
+      { x: 1980, y: 365, type: 'bubble' },
     ],
     lanterns: [
       { x: 180, y: 500 }, { x: 680, y: 465 }, { x: 1440, y: 470 },
@@ -294,6 +302,10 @@ export const LEVELS = [
       { x: 3590, y: 185 },
       { x: 3750, y: 310 },
       { x: 3900, y: 310 },
+    ],
+    powerups: [
+      { x: 785, y: 345, type: 'bubble' },
+      { x: 2320, y: 320, type: 'bubble' },
     ],
     lanterns: [
       { x: 280, y: 500 }, { x: 780, y: 400 }, { x: 1500, y: 465 },
@@ -408,6 +420,11 @@ export const LEVELS = [
       { x: 4100, y: 260 },
       { x: 4220, y: 260 },
       { x: 4220, y: 185 },
+    ],
+    powerups: [
+      { x: 690, y: 375, type: 'bubble' },
+      { x: 2120, y: 350, type: 'bubble' },
+      { x: 3320, y: 390, type: 'bubble' },
     ],
     lanterns: [
       { x: 170, y: 500 }, { x: 680, y: 430 }, { x: 1610, y: 455 },

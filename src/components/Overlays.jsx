@@ -177,6 +177,58 @@ export function CompleteOverlay({ level, hasNextLevel, onNextLevel, onPlayAgain,
   );
 }
 
+export function GameOverOverlay({ level, onRetry, onOpenLevels }) {
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#28364a]/30 backdrop-blur-[4px]">
+      <div className="glass-pill fade-in rounded-3xl px-8 py-8 sm:px-12 sm:py-9 flex flex-col items-center text-center max-w-sm mx-4">
+        <div
+          className="w-16 h-16 rounded-full mb-3 shadow-lg flex items-center justify-center"
+          style={{ background: 'radial-gradient(circle at 32% 30%, #ff9b8f 0%, #e63935 45%, #9e1b1e 100%)' }}
+        >
+          <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="16.5" cy="39" rx="5" ry="2.8" fill="rgba(180, 225, 255, 0.55)" />
+            <ellipse cx="47.5" cy="39" rx="5" ry="2.8" fill="rgba(180, 225, 255, 0.55)" />
+            {/* Panicked X / wide eyes */}
+            <ellipse cx="22.5" cy="30" rx="5.2" ry="6.2" fill="#fffdf9" />
+            <circle cx="22.5" cy="29.5" r="1.8" fill="#2d1212" />
+            <ellipse cx="41.5" cy="30" rx="5.2" ry="6.2" fill="#fffdf9" />
+            <circle cx="41.5" cy="29.5" r="1.8" fill="#2d1212" />
+            {/* Wavy scared mouth */}
+            <path
+              d="M25 42 Q28.5 39 32 42 T39 42"
+              stroke="#3d1514"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#5a3029]">Game Over</h2>
+        <p className="mt-1.5 text-sm text-[#75453b]/90">
+          Too long in the water on {level.name}! Jump out within 5 seconds.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-2.5 w-full">
+          <button
+            onClick={onRetry}
+            className="w-full py-3 rounded-full font-bold text-white text-base tracking-wide shadow-lg hover:brightness-105 active:scale-95 transition cursor-pointer"
+            style={{ background: 'linear-gradient(135deg, #e85545 0%, #cf362f 100%)' }}
+          >
+            Try Again
+          </button>
+          <button
+            onClick={onOpenLevels}
+            className="w-full py-2.5 rounded-full font-bold text-sm text-[#5a3029] bg-white/55 hover:bg-white/75 active:scale-95 transition cursor-pointer"
+          >
+            Choose Level
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LevelSelectOverlay({
   levels,
   currentLevelIndex,

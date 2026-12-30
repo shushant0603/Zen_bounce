@@ -389,22 +389,74 @@ export function drawGoldenRings(ctx, rings, time) {
   });
 }
 
-function drawBallFace(ctx, ball) {
-  const faceX = ball.eyeLookX * 6.5;
-  const faceY = ball.eyeLookY * 3.5;
-  const isHappyJump = ball.vy < -160;
-  const isSurprisedFall = ball.vy > 340;
+function drawBallFace(ctx, ball, time = 0) {
+  const isScaredInWater = ball.inWater;
+  const shiverX = isScaredInWater ? Math.sin(time * 38) * 1.4 : 0;
+  const shiverY = isScaredInWater ? Math.cos(time * 31) * 0.8 : 0;
+  const faceX = ball.eyeLookX * 6.5 + shiverX;
+  const faceY = ball.eyeLookY * 3.5 + shiverY;
+  const isHappyJump = !isScaredInWater && ball.vy < -160;
+  const isSurprisedFall = !isScaredInWater && ball.vy > 340;
   const eyeSpacing = 8.2;
   const eyeY = -1 + faceY;
 
-  // Rosy blush cheeks
-  ctx.fillStyle = 'rgba(255, 182, 193, 0.52)';
+  // Rosy blush cheeks (pale blue-tint when scared in water, rosy otherwise)
+  ctx.fillStyle = isScaredInWater ? 'rgba(180, 225, 255, 0.45)' : 'rgba(255, 182, 193, 0.52)';
   ctx.beginPath();
   ctx.ellipse(faceX - eyeSpacing - 4.5, eyeY + 6.5, 4.2, 2.4, 0, 0, Math.PI * 2);
   ctx.ellipse(faceX + eyeSpacing + 4.5, eyeY + 6.5, 4.2, 2.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isHappyJump) {
+  if (isScaredInWater) {
+    // Panicked wide eyes with tiny pupils + worried eyebrows + wavy scared mouth
+    [-eyeSpacing, eyeSpacing].forEach((ex, idx) => {
+      ctx.fillStyle = '#fffdf9';
+      ctx.beginPath();
+      ctx.ellipse(faceX + ex, eyeY - 0.5, 5.2, 6.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny panicked pupils looking up/around
+      ctx.fillStyle = '#2d1212';
+      ctx.beginPath();
+      ctx.arc(faceX + ex + ball.eyeLookX * 1.2, eyeY - 1.5, 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(faceX + ex + ball.eyeLookX * 1.2 - 0.7, eyeY - 2.3, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Worried eyebrows (/ \)
+      ctx.strokeStyle = '#3d1514';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (idx === 0) {
+        ctx.moveTo(faceX + ex - 4.5, eyeY - 7.5);
+        ctx.lineTo(faceX + ex + 3.2, eyeY - 9.5);
+      } else {
+        ctx.moveTo(faceX + ex - 3.2, eyeY - 9.5);
+        ctx.lineTo(faceX + ex + 4.5, eyeY - 7.5);
+      }
+      ctx.stroke();
+    });
+
+    // Trembling wavy scared mouth
+    ctx.strokeStyle = '#3d1514';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(faceX - 5.5, eyeY + 9);
+    ctx.quadraticCurveTo(faceX - 2.5, eyeY + 6.5, faceX, eyeY + 9);
+    ctx.quadraticCurveTo(faceX + 2.5, eyeY + 11.2, faceX + 5.5, eyeY + 8.8);
+    ctx.stroke();
+
+    // Cute panic sweat drop
+    ctx.fillStyle = 'rgba(215, 245, 255, 0.9)';
+    ctx.beginPath();
+    ctx.arc(faceX + 15.5, eyeY - 9, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (isHappyJump) {
     // Happy curved arc eyes (^ ^) + smile
     ctx.strokeStyle = '#3d1514';
     ctx.lineWidth = 2.6;
@@ -462,7 +514,62 @@ function drawBallFace(ctx, ball) {
   }
 }
 
-export function drawBall(ctx, ball) {
+export function drawBubblePowerups(ctx, powerups, time) {
+  powerups.forEach((p) => {
+    if (p.collected) return;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    const pulse = 1 + Math.sin(time * 2.8 + p.bobOffset) * 0.05;
+    ctx.scale(pulse, pulse);
+
+    // Soft pastel aura
+    const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 34);
+    aura.addColorStop(0, 'rgba(195, 245, 255, 0.38)');
+    aura.addColorStop(0.65, 'rgba(255, 210, 245, 0.2)');
+    aura.addColorStop(1, 'rgba(195, 245, 255, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Iridescent bubble body
+    const bodyGrad = ctx.createRadialGradient(-7, -8, 2, 0, 0, 21);
+    bodyGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+    bodyGrad.addColorStop(0.55, 'rgba(185, 238, 255, 0.24)');
+    bodyGrad.addColorStop(0.88, 'rgba(255, 200, 235, 0.36)');
+    bodyGrad.addColorStop(1, 'rgba(180, 242, 255, 0.72)');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp soap-bubble rim
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glossy specular arc
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, -Math.PI * 0.82, -Math.PI * 0.38);
+    ctx.stroke();
+
+    // Tiny inner sparkle
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(7, 7, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+export function drawBall(ctx, ball, time = 0) {
   ctx.save();
   ctx.translate(ball.x, ball.y);
   ctx.scale(ball.squashX, ball.squashY);
@@ -488,9 +595,46 @@ export function drawBall(ctx, ball) {
   ctx.fill();
 
   // Living Ball expressive face
-  drawBallFace(ctx, ball);
+  drawBallFace(ctx, ball, time);
 
   ctx.restore();
+
+  // Active floating bubble shield around the ball
+  if (ball.bubbleTimer > 0) {
+    const isWarning = ball.bubbleTimer <= 2.5;
+    const flicker = isWarning ? 0.55 + Math.sin(time * 14) * 0.35 : 1;
+    const bubbleR = ball.radius + 13 + Math.sin(time * 3.5) * 1.2;
+
+    ctx.save();
+    ctx.translate(ball.x, ball.y);
+    ctx.globalAlpha = flicker;
+
+    const shieldGrad = ctx.createRadialGradient(-10, -12, 4, 0, 0, bubbleR);
+    shieldGrad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+    shieldGrad.addColorStop(0.65, 'rgba(180, 238, 255, 0.16)');
+    shieldGrad.addColorStop(0.9, 'rgba(255, 200, 235, 0.28)');
+    shieldGrad.addColorStop(1, 'rgba(195, 245, 255, 0.72)');
+    ctx.fillStyle = shieldGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, bubbleR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, bubbleR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glossy highlight arc on bubble
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, bubbleR - 5, -Math.PI * 0.82, -Math.PI * 0.4);
+    ctx.stroke();
+
+    ctx.restore();
+  }
 }
 
 export function drawAmbientParticles(ctx, ambientItems, level, time) {

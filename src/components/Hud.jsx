@@ -29,6 +29,8 @@ export default function Hud({
   visible,
   collectedCount,
   totalRings,
+  bubbleTimeLeft,
+  waterTimeLeft,
   levelSubtitle,
   subtitleColor,
   soundEnabled,
@@ -56,13 +58,27 @@ export default function Hud({
       {/* Left spacer for symmetry */}
       <div className="w-12 sm:w-44" />
 
-      {/* Top Center: Golden Ring Counter & Subtitle */}
+      {/* Top Center: Golden Ring Counter, Bubble Timer & Subtitle */}
       <div className="flex flex-col items-center text-center">
-        <div className="glass-pill rounded-full px-3.5 py-1 sm:px-5 sm:py-1.5 flex items-center gap-2 sm:gap-2.5">
-          <GoldenRingIcon />
-          <span className="text-sm sm:text-xl font-bold tracking-wide text-[#5e3830]">
-            {collectedCount} / {totalRings}
-          </span>
+        <div className="flex items-center gap-2">
+          <div className="glass-pill rounded-full px-3.5 py-1 sm:px-5 sm:py-1.5 flex items-center gap-2 sm:gap-2.5">
+            <GoldenRingIcon />
+            <span className="text-sm sm:text-xl font-bold tracking-wide text-[#5e3830]">
+              {collectedCount} / {totalRings}
+            </span>
+          </div>
+          {bubbleTimeLeft > 0 && (
+            <div className="glass-pill fade-in rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 text-[#365f6e]">
+              <span className="w-3.5 h-3.5 rounded-full border-2 border-white bg-cyan-200/60 shadow-inner" />
+              <span className="text-xs sm:text-sm font-bold">{bubbleTimeLeft}s</span>
+            </div>
+          )}
+          {waterTimeLeft > 0 && (
+            <div className="glass-pill fade-in rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 text-[#b4302c]">
+              <span className="w-3 h-3 rounded-full bg-sky-400/80 border border-white/80 animate-pulse" />
+              <span className="text-xs sm:text-sm font-bold">{waterTimeLeft}s</span>
+            </div>
+          )}
         </div>
         <div
           className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm font-semibold tracking-wider drop-shadow-[0_1px_4px_rgba(255,245,235,0.85)]"
